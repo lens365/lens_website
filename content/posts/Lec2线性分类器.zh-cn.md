@@ -34,8 +34,9 @@ cross-validation训练（神经网络、cv比较少这样做）
 
 另一种解释方法
 Kullback–Leibler divergence
-![{\displaystyle D_{\text{KL}}(P\parallel Q)=\sum _{x\in {\mathcal {X}}}P(x)\,\log {\frac {P(x)}{Q(x)}}{\text{.}}}](https://wikimedia.org/api/rest_v1/media/math/render/svg/c439efc63190e97cd68a1af930914ca0495a1702)
-![[Pasted image 20260303201801.png]]
+
+$$D_{\mathrm{KL}}(P\parallel Q)=\sum_{x\in\mathcal{X}}P(x)\,\log\frac{P(x)}{Q(x)}.$$
+
 由此可知loss函数是啥
 我们获取了loss函数，我们使用梯度下降的方式调整hyperparameter，进行调参
 

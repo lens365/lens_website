@@ -1,7 +1,7 @@
 {{ if not .Site.Params.hideColorSchemeToggle }}
 <div class="float-container">
-    <a id="dark-mode-toggle" class="colorscheme-toggle">
+    <button type="button" id="dark-mode-toggle" class="colorscheme-toggle" aria-label="{{ i18n "dark_mode" }}" aria-pressed="false">
         <i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i>
-    </a>
+    </button>
 </div>
 {{ end }}

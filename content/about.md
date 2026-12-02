@@ -5,24 +5,6 @@ date = "2026-04-20"
 draft = false
 +++
 
-## Hello! 
+I'm a third-year undergraduate studying Automation at Tongji University. My research interests include binaural audio separation, spatial audio, and multimodal learning.
 
-Welcome to Lens's personal website! I'm passionate about technology and want to learn new things forever.
-
-### About Me
-
-- Currently working on: AVS project
-- Tech Stack: Cpp, Python, deep learning,computer vision, etc.
-- Learning: deep learning,multimodal model
-- Interests: computer vision,deep learning,computer graphics,convex optimization
-
-### Background
-
-I am a second-year undergraduate majoring in Automation at Tongji University. I enjoy solving complex problems and am passionate about AI and computer vision research. I enjoy working all the time to learn new things.
-And I believe something wonderful is about to happen.
-
----
-
-### Get in Touch
-
-You can find me on [GitHub](https://github.com/lens365) or [Gmail](lensarism365@gmail.com).
+I write [technical notes](/posts/) on machine learning, signal processing, and math. You can find my public work on [GitHub](https://github.com/lens365) or reach me by [email](mailto:lensarism365@gmail.com).

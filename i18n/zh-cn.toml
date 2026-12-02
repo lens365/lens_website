@@ -17,6 +17,27 @@ other = "作者"
 [posts]
 other = "文章"
 
+[blog]
+other = "博客"
+
+[blog_editor]
+other = "博客编辑器"
+
+[edit_post]
+other = "编辑 {{ . }}"
+
+[search_posts]
+other = "搜索文章"
+
+[no_posts_found]
+other = "没有找到相关文章。"
+
+[toggle_menu]
+other = "展开或收起菜单"
+
+[dark_mode]
+other = "深色模式"
+
 [reading_time]
 one = "阅读时间：1 分钟"
 other = "阅读时间：{{ .Count }} 分钟"

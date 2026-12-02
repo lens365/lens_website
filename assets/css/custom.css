@@ -74,13 +74,85 @@ code, pre {
     opacity: 0;
 }
 
-li:hover .post-edit {
+li:hover .post-edit,
+.post-edit:focus-visible {
     opacity: 1;
 }
 
 .post-edit:hover {
     color: #1f1f1f;
     background: #f0efe9;
+}
+
+.post-search {
+    margin: 1.5em 0;
+    position: relative;
+}
+
+.post-search i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.post-search input {
+    width: 100%;
+    padding: 10px 12px 10px 40px;
+    border: 1px solid #838383;
+    border-radius: 8px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+}
+
+#searchNotice {
+    text-align: center;
+}
+
+#searchNotice:empty {
+    margin: 0;
+}
+
+.pagination[hidden] {
+    display: none;
+}
+
+.post {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.post-content mjx-container[jax="CHTML"][display="true"] {
+    overflow-x: auto;
+    padding-block: 0.25em;
+}
+
+@media (max-width: 768px) {
+    .post-content mjx-container[jax="CHTML"]:not([display="true"]) {
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+        vertical-align: middle;
+        padding-block: 0.15em;
+    }
+
+    .post-content table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .post-content :is(th, td) {
+        padding: 0.8rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .float-container + .wrapper .footer .container {
+        padding-inline: 5.2rem;
+    }
 }
 
 /* 平滑过渡 */

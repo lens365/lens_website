@@ -17,6 +17,27 @@ other = "authors"
 [posts]
 other = "posts"
 
+[blog]
+other = "Blog"
+
+[blog_editor]
+other = "Blog editor"
+
+[edit_post]
+other = "Edit {{ . }}"
+
+[search_posts]
+other = "Search posts"
+
+[no_posts_found]
+other = "No posts found."
+
+[toggle_menu]
+other = "Toggle menu"
+
+[dark_mode]
+other = "Dark mode"
+
 [reading_time]
 one = "One-minute read"
 other = "{{ .Count }}-minute read"

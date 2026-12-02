@@ -15,7 +15,7 @@ batch normalization 源于朴素的思想：在反向传播的过程中，诸如
 而本文的batch normalization是采取了改进全局whitening的策略，采取了2个simplication，第一是不采用整个训练集进行估计，这样太过繁琐，而是将每一个batch的每一个维度的量进行E(x)与Var(x)的估计，这样可以极大减小计算量。  第二是采取每一个维度进行norm，这样保留了相对位置信息，不会陷入方法三丢失特征的问题，与此同时为了解决激活函数的输入不会总处于线性区，还引入了γ和β  ，作为y=γ*x'+β 进行计算，再输入进入activation ，与此同时这个batch normalization layer也作为一层嵌入 ，note: 在这里引入偏置β极为重要，因为他本质上解决了只用局部batch进行预估E[x]与Var[x]的loss对b的梯度为0的问题，引入这个偏置项解决了这个问题
 下面即为batch normalization的全流程
 
-![image](https://raw.githubusercontent.com/lens365/lens_website/main/static/images/image-1778339982647-2f1hg3.png)
+![Batch Normalization 算法流程](/images/image-1778339982647-2f1hg3.png)
 
 
 与此同时，我们也可以从本论文中很明显感受到batch size对于normalization的影响很大，因此受制于显存等等影响，小batch size很必要，因此本方法仍具有一定的缺陷

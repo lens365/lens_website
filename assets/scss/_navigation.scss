@@ -100,9 +100,11 @@
     display: none;
 
     @media only screen and (max-width: 768px) {
-      display: initial;
-      position: relative;
-      visibility: hidden;
+      display: block;
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
 
       &:checked+label>i {
         color: $alt-bg-color;

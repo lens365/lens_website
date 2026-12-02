@@ -1,0 +1,10 @@
+{{ $post := .post }}
+<li{{ if .searchable }} data-search-content="{{ $post.Plain }}"{{ end }}>
+  <time class="date" datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date | time.Format (.site.Params.dateFormat | default "January 2, 2006") }}</time>
+  <a class="title" href="{{ $post.Params.externalLink | default $post.RelPermalink }}">{{ $post.Title }}</a>
+  {{ if not .searchable }}
+    <a href="/admin/?edit=content/{{ $post.File.Path }}" class="post-edit" aria-label="{{ i18n "edit_post" $post.Title }}">
+      <i class="fa-solid fa-pen" aria-hidden="true"></i>
+    </a>
+  {{ end }}
+</li>

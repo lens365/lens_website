@@ -19,8 +19,10 @@ if (darkModeToggle) {
     });
 }
 
-darkModeMediaQuery.addListener((event) => {
-    setTheme(event.matches ? "dark" : "light");
+darkModeMediaQuery.addEventListener('change', (event) => {
+    if (!localStorage.getItem('colorscheme')) {
+        setTheme(event.matches ? "dark" : "light");
+    }
 });
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -34,6 +36,7 @@ function setTheme(theme) {
     body.classList.remove('colorscheme-' + inverse);
     body.classList.add('colorscheme-' + theme);
     document.documentElement.style['color-scheme'] = theme;
+    darkModeToggle?.setAttribute('aria-pressed', String(theme === 'dark'));
 
     function waitForElm(selector) {
         return new Promise(resolve => {

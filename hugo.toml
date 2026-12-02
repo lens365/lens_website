@@ -1,7 +1,5 @@
 baseURL = "https://lens-website-theta.vercel.app/"
-title = "Lens -- Website"
-theme = "hugo-coder"
-languageCode = "en"
+title = "Lens"
 defaultContentLanguage = "en"
 enableEmoji = true
 
@@ -26,10 +24,10 @@ inline = [['\(', '\)'], ['$', '$']]
 
 [params]
 # ===== 主要个人信息 =====
-author = "lens lei "                    # 改成你的名字（英文）
-description = "Welcome to my personal website"  # 网站描述
+author = "Lens Lei"
+description = "Lens Lei’s research interests, projects, and technical notes."
 keywords = "blog,developer,personal"
-info = ["  Tongji -- 自动化  " , "  大二  " ]  # 首页显示的职业信息
+info = ["Automation at Tongji University", "Third-year undergraduate"]
 avatarURL = "images/avatar.png"           # 头像图片路径
 since = 2026                             # 网站开始年份
 colorScheme = "auto"                      # 颜色主题：auto/light/dark
@@ -51,7 +49,8 @@ url = "mailto:lensarism365@gmail.com"     # 改成你的邮箱
 
 # ===== 英文菜单 =====
 [languages.en]
-languageName = "English"
+label = "English"
+locale = "en-US"
 weight = 1
 
 [[languages.en.menu.main]]
@@ -76,15 +75,15 @@ url = "contact/"
 
 # ===== 中文配置 =====
 [languages.zh-cn]
-languageName = "中文"
+label = "中文"
+locale = "zh-CN"
 weight = 2
-title = "Lens -- Website"
 
 [languages.zh-cn.params]
 author = "Lens"
-description = "欢迎来到我的个人网站"
+description = "Lens 的研究兴趣、项目与技术笔记。"
 keywords = "博客，开发者"
-info = [" Tongji -- 自动化", "大二"]
+info = ["同济大学 · 自动化", "大三本科生"]
 
 [[languages.zh-cn.menu.main]]
 name = "关于"
