@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://maxcdn.bootstrapcdn.com; img-src 'self' https: data: blob:; font-src 'self' https: data:; frame-src 'none'; object-src 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <title>Post Edit - Lens</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-  <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.js" integrity="sha384-mTM6vzy+/UiHrMBClNGViM9qEv0/26iCGqpJKhSzdnjrxbKjO3vkT62ujXQ8B5iv" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous"></script>
+  <script defer src="/admin/editor.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -53,7 +56,9 @@
     button { background: var(--btn-bg); color: var(--btn-fg); border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.2s ease; }
     button:hover { background: var(--btn-hover); }
     button:disabled { background: var(--btn-disabled-bg); color: var(--btn-disabled-fg); cursor: not-allowed; }
-    .token-input { margin-bottom: 20px; }
+    #login { display: inline-flex; }
+    #login[hidden] { display: none; }
+    #account { margin-right: 12px; }
     .help { font-size: 12px; color: var(--fg-help); margin-top: 4px; transition: color 0.3s ease; }
     .status { padding: 12px; border-radius: 6px; margin-top: 15px; display: none; }
     .status.success { background: var(--status-success-bg); color: var(--status-success-fg); display: block; border: 1px solid var(--status-success-border); }
@@ -99,274 +104,28 @@
 <body>
   <div class="container">
     <div class="page-header">
-      <h1>Post Edit</h1>
+      <h1 id="heading">Post Edit</h1>
       <a href="/" class="back-link">&larr; Return</a>
     </div>
-    <div class="section token-input">
-      <label>GitHub Personal Access Token</label>
-      <input type="text" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
-      <p class="help">Generate at https://github.com/settings/tokens, check repo scope</p>
+    <div class="section" id="login-panel" hidden>
+      <a id="login" class="back-link" href="/api/blog?action=login" hidden>Sign in with GitHub</a>
+      <span id="account"></span>
+      <button id="logout" type="button" hidden>Sign out</button>
     </div>
-    <div class="section">
+    <form class="section" id="editor" hidden>
       <div class="row">
-        <div><label>Title</label><input type="text" id="title" placeholder="Article Title"></div>
-        <div><label>Filename (auto-generated if empty)</label><input type="text" id="filename" placeholder="my-post"></div>
+        <div><label for="title">Title</label><input type="text" id="title" placeholder="Article Title"></div>
+        <div><label for="filename">Filename (auto-generated if empty)</label><input type="text" id="filename" placeholder="my-post"></div>
       </div>
       <div class="row">
-        <div><label>Date</label><input type="date" id="date"></div>
-        <div><label>Categories (comma separated)</label><input type="text" id="categories" placeholder="notes, tech"></div>
+        <div><label for="date">Date</label><input type="date" id="date"></div>
+        <div><label for="categories">Categories (comma separated)</label><input type="text" id="categories" placeholder="notes, tech"></div>
       </div>
-      <div class="row single"><div><label>Tags (comma separated)</label><input type="text" id="tags" placeholder="hugo, blog"></div></div>
-      <div class="row single"><div><label>Content (Markdown supported)</label><textarea id="content"></textarea></div></div>
-      <button id="submit" onclick="publish()">Publish</button>
-      <div id="status" class="status"></div>
-    </div>
+      <div class="row single"><div><label for="tags">Tags (comma separated)</label><input type="text" id="tags" placeholder="hugo, blog"></div></div>
+      <div class="row single"><div><label for="content">Content (Markdown supported)</label><textarea id="content"></textarea></div></div>
+      <button id="submit" type="submit" disabled>Publish</button>
+    </form>
+    <div id="status" class="status" role="status"></div>
   </div>
-  <script>
-    (function initTheme() {
-      const saved = localStorage.getItem('colorscheme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved || (prefersDark ? 'dark' : 'light');
-      document.documentElement.setAttribute('data-theme', theme);
-      document.documentElement.style.colorScheme = theme;
-    })();
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const editPath = urlParams.get('edit');
-    if (!editPath) localStorage.removeItem('smde_lens-blog-editor');
-
-    const easyMDE = new EasyMDE({
-      element: document.getElementById('content'),
-      spellChecker: false,
-      autosave: { enabled: true, delay: 5000, uniqueId: 'lens-blog-editor' },
-      toolbar: ['bold','italic','heading','|','quote','unordered-list','ordered-list','|','link','image','code','|','undo','redo','|','preview','side-by-side','fullscreen','|','guide'],
-      status: false,
-      minHeight: '300px',
-      placeholder: '# Write your article here...\n\nMarkdown syntax supported, preview on the right'
-    });
-
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((m) => {
-        m.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) {
-            const blocks = node.matches?.('pre code') ? [node] : node.querySelectorAll?.('pre code') || [];
-            blocks.forEach((b) => hljs.highlightElement(b));
-          }
-        });
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    document.getElementById('date').valueAsDate = new Date();
-    const pendingImages = new Map();
-    document.addEventListener('paste', function(e) {
-      const activeElement = document.activeElement;
-      const isInEditor = activeElement && (
-        activeElement.classList.contains('CodeMirror-code') ||
-        activeElement.closest('.EasyMDEContainer') ||
-        activeElement.id === 'content'
-      );
-      if (!isInEditor) return;
-      const items = e.clipboardData.items;
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image') !== -1) {
-          e.preventDefault();
-          const blob = items[i].getAsFile();
-          const blobUrl = URL.createObjectURL(blob);
-          pendingImages.set(blobUrl, blob);
-          const cm = easyMDE.codemirror;
-          const cursor = cm.getCursor();
-          cm.replaceRange(`\n![image](${blobUrl})\n`, cursor);
-          showStatus('Image inserted (blob preview, auto-upload on publish)', false);
-          break;
-        }
-      }
-    });
-
-    async function uploadBlobImage(blob, token) {
-      const ext = blob.type === 'image/jpeg' ? 'jpg' : (blob.type.split('/')[1] || 'png');
-      const filename = `image-${Date.now()}-${Math.random().toString(36).substr(2, 6)}.${ext}`;
-      const path = `static/images/${filename}`;
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = async function() {
-          const base64Content = reader.result.split(',')[1];
-          let sha = null;
-          try {
-            const checkRes = await fetch(`https://api.github.com/repos/lens365/lens_website/contents/${path}`, {
-              headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-            });
-            if (checkRes.status === 200) {
-              const data = await checkRes.json();
-              sha = data.sha;
-            }
-          } catch (e) {}
-          const body = { message: `upload image: ${filename}`, content: base64Content, branch: 'main' };
-          if (sha) body.sha = sha;
-          try {
-            const res = await fetch(`https://api.github.com/repos/lens365/lens_website/contents/${path}`, {
-              method: 'PUT',
-              headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-              body: JSON.stringify(body)
-            });
-            if (res.ok) {
-              const data = await res.json();
-              resolve(data.content.download_url);
-            } else {
-              const err = await res.json();
-              reject(new Error(err.message || 'Upload failed'));
-            }
-          } catch (err) { reject(err); }
-        };
-        reader.onerror = () => reject(new Error('Failed to read file'));
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function processBlobImages(content, token) {
-      const regex = /!\[([^\]]*)\]\((blob:[^)]+)\)/gi;
-      let result = content;
-      let match;
-      while ((match = regex.exec(content)) !== null) {
-        const fullMatch = match[0];
-        const altText = match[1];
-        const blobUrl = match[2];
-        const blob = pendingImages.get(blobUrl);
-        if (blob) {
-          try {
-            showStatus('Uploading images...', false);
-            const url = await uploadBlobImage(blob, token);
-            result = result.replace(fullMatch, `![${altText}](${url})`);
-            URL.revokeObjectURL(blobUrl);
-            pendingImages.delete(blobUrl);
-          } catch (err) { console.error('Upload image failed:', err); }
-        }
-      }
-      return result;
-    }
-
-    function showStatus(msg, isError) {
-      const el = document.getElementById('status');
-      el.textContent = msg;
-      el.className = 'status ' + (isError ? 'error' : 'success');
-    }
-
-    const tokenInput = document.getElementById('token');
-    if (editPath) {
-      document.querySelector('.page-header h1').textContent = 'Edit Post';
-      document.getElementById('submit').textContent = 'Save Changes';
-      document.querySelector('.section:last-child').style.display = 'none';
-      showStatus('Please enter GitHub Token to load article', false);
-    } else { clearForm(); }
-
-    function clearForm() {
-      document.getElementById('title').value = '';
-      document.getElementById('filename').value = '';
-      document.getElementById('date').valueAsDate = new Date();
-      document.getElementById('categories').value = '';
-      document.getElementById('tags').value = '';
-      easyMDE.value('');
-    }
-
-    tokenInput.addEventListener('change', async function () {
-      const token = this.value.trim();
-      if (!token) return;
-      if (editPath) {
-        showStatus('Loading article...', false);
-        await loadArticle(editPath, token);
-      }
-    });
-
-    async function loadArticle(path, token) {
-      if (!token) token = document.getElementById('token').value.trim();
-      if (!token) { showStatus('Please enter GitHub Token first', true); return; }
-      try {
-        const res = await fetch(`https://api.github.com/repos/lens365/lens_website/contents/${path}`, {
-          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const content = decodeURIComponent(escape(atob(data.content)));
-          const match = content.match(/^\+\+\+([\s\S]*?)\+\+\+([\s\S]*)$/);
-          if (match) {
-            const frontMatter = match[1];
-            const body = match[2].trim();
-            const titleMatch = frontMatter.match(/title\s*=\s*"([^"]+)"/);
-            const dateMatch = frontMatter.match(/date\s*=\s*"([^"]+)"/);
-            const tagsMatch = frontMatter.match(/tags\s*=\s*\[(.*?)\]/);
-            const catsMatch = frontMatter.match(/categories\s*=\s*\[(.*?)\]/);
-            if (titleMatch) document.getElementById('title').value = titleMatch[1];
-            if (dateMatch) document.getElementById('date').value = dateMatch[1];
-            if (tagsMatch) document.getElementById('tags').value = tagsMatch[1].split(',').map(s => s.trim().replace(/"/g, '')).join(', ');
-            if (catsMatch) document.getElementById('categories').value = catsMatch[1].split(',').map(s => s.trim().replace(/"/g, '')).join(', ');
-            easyMDE.value(body);
-            document.getElementById('filename').value = path.replace('content/posts/', '').replace('.md', '');
-            document.querySelector('.section:last-child').style.display = 'block';
-            showStatus('Article loaded, you can start editing', false);
-          }
-        } else {
-          showStatus('Failed to load article, please check Token permissions', true);
-        }
-      } catch (err) {
-        showStatus('Failed to load article: ' + err.message, true);
-      }
-    }
-
-    async function publish() {
-      const token = document.getElementById('token').value.trim();
-      const title = document.getElementById('title').value.trim();
-      let filename = document.getElementById('filename').value.trim();
-      const date = document.getElementById('date').value;
-      const categories = document.getElementById('categories').value.split(',').map(s => s.trim()).filter(s => s);
-      const tags = document.getElementById('tags').value.split(',').map(s => s.trim()).filter(s => s);
-      const content = easyMDE.value();
-      if (!token) { showStatus('Please enter GitHub Token', true); return; }
-      if (!title) { showStatus('Please enter title', true); return; }
-      if (!filename) { filename = title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/^-|-$/g, ''); }
-      if (!date) { showStatus('Please select date', true); return; }
-      const btn = document.getElementById('submit');
-      btn.disabled = true;
-      const originalText = btn.textContent;
-      btn.textContent = editPath ? 'Saving...' : 'Publishing...';
-      let processedContent = token ? await processBlobImages(content, token) : content;
-      let frontMatter = `+++\ntitle = "${title}"\ndescription = "${title} - Lens Note"\ndate = "${date}"\ndraft = false\n`;
-      if (tags.length) frontMatter += `tags = [${tags.map(t => `"${t}"`).join(', ')}]\n`;
-      if (categories.length) frontMatter += `categories = [${categories.map(c => `"${c}"`).join(', ')}]\n`;
-      frontMatter += `+++\n\n${processedContent}`;
-      const path = editPath || `content/posts/${filename}.md`;
-      const encodedContent = btoa(unescape(encodeURIComponent(frontMatter)));
-      try {
-        let sha = null;
-        try {
-          const checkRes = await fetch(`https://api.github.com/repos/lens365/lens_website/contents/${path}`, {
-            headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-          });
-          if (checkRes.status === 200) {
-            const data = await checkRes.json();
-            sha = data.sha;
-          }
-        } catch (e) {}
-        const body = { message: editPath ? `post: update ${filename}` : `post: add ${filename}`, content: encodedContent, branch: 'main' };
-        if (sha) body.sha = sha;
-        const res = await fetch(`https://api.github.com/repos/lens365/lens_website/contents/${path}`, {
-          method: 'PUT',
-          headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        if (res.ok) {
-          showStatus(`${editPath ? 'Update successful' : 'Publish successful'}! Article will be displayed after deployment`, false);
-          if (!editPath) clearForm();
-        } else {
-          const err = await res.json();
-          showStatus(`Failed: ${err.message || res.statusText}`, true);
-        }
-      } catch (err) {
-        showStatus(`Error: ${err.message}`, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
-    }
-  </script>
 </body>
 </html>
